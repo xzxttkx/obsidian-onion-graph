@@ -1,92 +1,106 @@
-# Obsidian Sample Plugin
+# Onion — Layered Graph View for Obsidian
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+> 同心圆图谱：把关系图谱里挤成一坨的邻居收进一个容器，按需展开。
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+Obsidian 自带的关系图谱把所有笔记平铺在一个平面上。笔记一多，密集的社团就会糊成一片——你知道那里有一簇东西，但看不清结构。
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
+这个插件换了个思路：**允许你手动把相邻节点折叠进一个容器**。折叠后容器显示成同心圆徽章，一眼就能看出里面压了几层、多少个成员；点一下展开，成员还原成独立节点，布局从容器位置长出来，不会整张图重排。
 
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open modal (simple)" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and outputs a Notice on click.
-- Registers a global interval which logs 'setInterval' to the console.
+折叠是手动的，不是自动聚类。你想看哪一簇，就把哪一簇收起来。
 
-## First time developing plugins?
+## 功能
 
-Quick starting guide for new plugin devs:
+**折叠与合并**
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `src/main.ts` to `main.js`.
-- Make changes to `src/main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
+- 长按节点 550ms 弹出合并管理窗口，勾选相邻节点收进容器；已属于其他容器的节点会置灰，避免出现多父结构
+- 折叠后的容器渲染为同心圆：内核 + 若干等距环，环数随成员数量和嵌套深度增加，外半径固定，不会随成员变多而膨胀
+- 展开态的容器内部直接显示成员数字，超过 9 个显示 `∞`
 
-## Releasing new releases
+**展开与折叠**
 
-- Update your `manifest.json` with your new version number, such as `1.0.1`, and the minimum Obsidian version required for your latest release.
-- Update your `versions.json` file with `"new-plugin-version": "minimum-obsidian-version"` so older versions of Obsidian can download an older version of your plugin that's compatible.
-- Create new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
+- 点击容器在展开 / 折叠之间切换，点击普通节点打开对应笔记
+- 展开时保留整张图当前的节点位置，新成员从容器所在位置以小偏移散开，初始热度压低，不会突然弹出来
+- 展开与折叠状态写进 `data.json`，重开 Obsidian 还在
 
-> You can simplify the version bump process by running `npm version patch`, `npm version minor` or `npm version major` after updating `minAppVersion` manually in `manifest.json`.
-> The command will bump version in `manifest.json` and `package.json`, and add the entry for the new version to `versions.json`
+**连线**
 
-## Adding your plugin to the community plugin list
+- 同一对容器之间有多条底层连线时合并为一条，合并数量作为**权重**
+- 权重同时决定三件事：连线长度（越重越短）、线宽（越重越粗）、弹簧拉力（越重越紧）
 
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
+**外观与力度**
 
-## How to use
+图谱右上角齿轮打开设置面板，分两组，全部实时生效，不用重开视图：
 
-- Clone this repo.
-- Make sure your NodeJS is at least v18 (`node --version`).
-- `npm i` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
+| 外观 | 力度 |
+| --- | --- |
+| 箭头开关 | 图谱向心力 |
+| 文本透明度 | 节点间的排斥力 |
+| 节点大小 | 相连节点间的吸引力 |
+| 连线粗细 | 连线长度 |
+| 播放动画 | |
 
-## Manually installing the plugin
+配色直接取 Obsidian 原生变量（`--graph-node`、`--graph-line`、`--graph-text`、`--graph-node-focused`），跟随主题走，不额外上色。悬停节点会高亮邻居、淡化无关节点和连线。
 
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
+## 安装
 
-## Improve code quality with eslint
+尚未上架社区插件市场，目前需要手动安装。仓库按 Obsidian 规范不包含构建产物 `main.js`，所以要自己编译一次。
 
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code.
-- This project already has eslint preconfigured, you can invoke a check by running`npm run lint`
-- Together with a custom eslint [plugin](https://github.com/obsidianmd/eslint-plugin) for Obsidan specific code guidelines.
-- A GitHub action is preconfigured to automatically lint every commit on all branches.
-
-## Funding URL
-
-You can include funding URLs where people who use your plugin can financially support it.
-
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
-
-```json
-{
-	"fundingUrl": "https://buymeacoffee.com"
-}
+```bash
+git clone https://github.com/xzxttkx/obsidian-onion-graph.git
+cd obsidian-onion-graph
+npm install
+npm run build
 ```
 
-If you have multiple URLs, you can also do:
+然后把 `main.js`、`manifest.json`、`styles.css` 三个文件拷到：
 
-```json
-{
-	"fundingUrl": {
-		"Buy Me a Coffee": "https://buymeacoffee.com",
-		"GitHub Sponsor": "https://github.com/sponsors",
-		"Patreon": "https://www.patreon.com/"
-	}
-}
+```
+<你的库>/.obsidian/plugins/concentric-graph/
 ```
 
-## API Documentation
+重启 Obsidian，在 **设置 → 第三方插件** 里启用「同心圆图谱」。左侧栏会出现一个同心圆图标，也可以用命令面板的「打开同心圆图谱」。
 
-See https://docs.obsidian.md
+> 插件 ID 是 `concentric-graph`，目录名要和它一致，否则加载不起来。
+
+## 使用
+
+1. 打开图谱视图
+2. **长按**一个节点，弹出「管理合并」窗口
+3. 勾选想收进去的相邻节点，保存 —— 它们变成一个同心圆容器
+4. **单击**容器展开，再单击折叠
+5. 想解散就再长按容器，取消勾选成员
+
+## 开发
+
+```bash
+npm install
+npm run dev     # watch 模式，改动即编译
+npm run build   # 类型检查 + 生产构建
+npm test        # 单元测试（vitest）
+npm run lint    # eslint + obsidianmd 规则
+```
+
+代码结构：
+
+```
+src/
+  main.ts              插件生命周期、视图注册、合并弹窗
+  graph/model.ts       从 metadataCache 构建原始图
+  graph/mergeModel.ts  合并树、展开状态、可见视图派生
+  graph/renderGraph.ts d3 力导向渲染、长按手势、交互
+  graph/GraphView.ts   视图容器与设置面板
+  graph/settings.ts    设置类型与默认值
+tests/                 合并模型、图构建、默认设置的单元测试
+```
+
+合并的数据结构有三层，互不污染：原始图只读，合并树记录父子关系（单父约束：一个节点只能属于一个容器），展开状态单独记录，可见视图每次从这三者派生。
+
+## 已知限制
+
+- 主要在桌面端开发和测试，移动端的长按手势没有充分验证
+- `minAppVersion` 为 1.15.1
+- 没有时间维度，设置里的「播放动画」是重新跑一遍布局，不是原生那种按笔记创建时间回放
+
+## 许可
+
+[0-BSD](LICENSE)
