@@ -1,0 +1,45 @@
+.concentric-graph-view { position: relative; overflow: hidden; }
+.concentric-graph-canvas { position: absolute; inset: 0; }
+.concentric-graph-svg { display: block; width: 100%; height: 100%; background: var(--background-primary); }
+.concentric-graph-edge { stroke: var(--graph-line, var(--text-faint)); stroke-width: 1px; transition: opacity 120ms ease; }
+.concentric-graph-arrow-path { fill: var(--graph-line, var(--text-faint)); }
+.concentric-graph-node { cursor: pointer; outline: none; }
+.concentric-graph-node circle { fill: var(--graph-node, var(--text-muted)); stroke: none; }
+.concentric-graph-node .concentric-graph-hit { fill: transparent; stroke: none; pointer-events: all; }
+.concentric-graph-node .concentric-graph-ring { fill: none; stroke: var(--graph-node, var(--text-muted)); stroke-width: 1px; }
+.concentric-graph-node.is-focused .concentric-graph-core { fill: var(--graph-node-focused, var(--text-accent)); }
+.concentric-graph-node.is-focused .concentric-graph-ring { stroke: var(--graph-node-focused, var(--text-accent)); }
+.concentric-graph-node text { fill: var(--graph-text, var(--text-normal)); font-size: 10px; text-anchor: middle; user-select: none; pointer-events: none; }
+.concentric-graph-node .concentric-graph-count { fill: var(--background-primary); font-size: 6px; font-weight: 700; }
+.concentric-graph-node.is-muted, .concentric-graph-edge.is-muted { opacity: 0.15; }
+.concentric-graph-empty { fill: var(--text-muted); font-size: 14px; }
+
+.concentric-graph-settings-button {
+	position: absolute; top: 10px; right: 10px; z-index: 5;
+	display: flex; align-items: center; justify-content: center;
+	width: 28px; height: 28px; border-radius: 6px;
+	color: var(--text-muted); cursor: pointer;
+}
+.concentric-graph-settings-button:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+.concentric-graph-settings {
+	position: absolute; top: 46px; right: 10px; z-index: 6;
+	width: 264px; max-height: calc(100% - 64px); overflow-y: auto;
+	display: none;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 10px; padding: 10px 14px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.concentric-graph-settings.is-open { display: block; }
+.concentric-graph-settings-heading {
+	font-size: var(--font-ui-small); font-weight: 600;
+	color: var(--text-muted); padding: 8px 0 4px; cursor: pointer;
+}
+.concentric-graph-settings-heading::before { content: "▾ "; }
+.concentric-graph-settings-section.is-collapsed { display: none; }
+.concentric-graph-settings .setting-item { border-top: none; padding: 6px 0; align-items: center; }
+.concentric-graph-settings .setting-item-control { gap: 8px; }
+.concentric-graph-setting-value {
+	float: right; margin-left: 10px;
+	font-size: var(--font-ui-smaller); color: var(--text-muted);
+}
