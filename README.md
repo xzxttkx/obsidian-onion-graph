@@ -51,7 +51,7 @@ Manual install: download `main.js`, `manifest.json`, and `styles.css` from the [
 <your vault>/.obsidian/plugins/concentric-graph/
 ```
 
-Restart Obsidian, enable **Onion Graph** in **Settings → Community plugins**, then use the ribbon icon or the “Open onion graph” command.
+Restart Obsidian, enable **Onion Graph** in **Settings → Community plugins**, then click the ribbon icon or run the **Open graph view** command. The view is titled **Onion Graph**, and every label in the graph, the merge dialog, and the settings panel is in English.
 
 > The plugin ID is `concentric-graph`; the folder name must match it or the plugin will not load.
 
@@ -109,7 +109,7 @@ The merge data has three layers that never overwrite each other: the raw graph i
 
 ## 中文说明
 
-同心圆图谱：把关系图谱里挤成一坨的邻居收进一个容器，按需展开。
+Onion Graph（洋葱图）：把关系图谱里挤成一坨的邻居收进一个容器，按需展开。插件名、视图标题、命令名和界面文案统一用英文 `Onion Graph` / `Open graph view`，和社区目录保持一致；中文只保留在这份 README 和说明里。
 
 - 长按节点 550ms（移动端 420ms）弹出合并管理，勾选相邻节点收进容器；已属于其他容器的节点会置灰
 - 折叠后的容器是同心圆徽章：环数随成员数量和嵌套深度增加，外半径固定

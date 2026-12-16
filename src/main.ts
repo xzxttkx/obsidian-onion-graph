@@ -26,10 +26,10 @@ export default class ConcentricGraphPlugin extends Plugin {
 			() => this.settings,
 			(next) => { this.settings = next; void this.persist(); },
 		));
-		this.addRibbonIcon('waypoints', '打开同心圆图谱', () => { void this.openGraphView(); });
+		this.addRibbonIcon('waypoints', 'Open onion graph', () => { void this.openGraphView(); });
 		this.addCommand({
 			id: 'open-graph',
-			name: '打开同心圆图谱',
+			name: 'Open graph view',
 			callback: () => { void this.openGraphView(); },
 		});
 		this.registerEvent(this.app.metadataCache.on('resolved', () => this.scheduleRefresh()));
@@ -117,8 +117,8 @@ class MergeModal extends Modal {
 		private readonly onConfirm: (mergeIds: string[], unmergeIds: string[]) => void,
 	) { super(app); }
 	onOpen(): void {
-		this.titleEl.setText(`管理「${this.label}」的合并`);
-		this.contentEl.createEl('p', { text: '勾选相邻节点收进容器，取消勾选已有成员即可移出' });
+		this.titleEl.setText(`Merge into "${this.label}"`);
+		this.contentEl.createEl('p', { text: 'Tick neighboring notes to fold them in; untick a member to take it back out.' });
 		const checked = new Set(this.options.filter((option) => option.state === 'member').map((option) => option.id));
 		const unmergeIds: string[] = [];
 		for (const option of this.options) {
@@ -127,7 +127,7 @@ class MergeModal extends Modal {
 			checkbox.checked = option.state === 'member';
 			if (option.state === 'disabled') {
 				checkbox.disabled = true;
-				row.createSpan({ text: `${option.id}（已属于其他容器）` });
+				row.createSpan({ text: `${option.id} (already in another container)` });
 				continue;
 			}
 			row.createSpan({ text: option.id });
@@ -141,7 +141,7 @@ class MergeModal extends Modal {
 				}
 			});
 		}
-		const button = this.contentEl.createEl('button', { text: '保存' });
+		const button = this.contentEl.createEl('button', { text: 'Save' });
 		button.addEventListener('click', () => {
 			const mergeIds = [...checked].filter((id) => this.options.find((option) => option.id === id)?.state === 'available');
 			this.onConfirm(mergeIds, unmergeIds);

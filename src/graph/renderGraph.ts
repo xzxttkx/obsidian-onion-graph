@@ -79,7 +79,7 @@ export function renderGraph(
 	const svg = select(container).append('svg')
 		.attr('class', 'concentric-graph-svg')
 		.attr('role', 'img')
-		.attr('aria-label', '笔记链接图谱')
+		.attr('aria-label', 'Note link graph')
 		.attr('viewBox', `0 0 ${width} ${height}`);
 
 	const arrowId = `concentric-graph-arrow-${Math.random().toString(36).slice(2, 8)}`;
@@ -160,7 +160,7 @@ export function renderGraph(
 			.attr('text-anchor', 'middle')
 			.attr('x', 0)
 			.attr('y', 0)
-			.text('当前笔记库没有 Markdown 笔记');
+			.text('No Markdown notes in this vault');
 		return {
 			destroy: () => {
 				if (resizeFrame !== undefined) window.cancelAnimationFrame(resizeFrame);

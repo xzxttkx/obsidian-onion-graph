@@ -26,7 +26,7 @@ export class GraphView extends ItemView {
 	}
 
 	getViewType(): string { return GRAPH_VIEW_TYPE; }
-	getDisplayText(): string { return '同心圆图谱'; }
+	getDisplayText(): string { return 'Onion Graph'; }
 	getIcon(): string { return 'waypoints'; }
 
 	async onOpen(): Promise<void> {
@@ -45,36 +45,36 @@ export class GraphView extends ItemView {
 
 	private buildPanel(): void {
 		this.panelEl = this.contentEl.createDiv({ cls: 'concentric-graph-settings' });
-		this.addSection('外观', (section) => {
+		this.addSection('Appearance', (section) => {
 			const s = this.getSettings();
-			new Setting(section).setName('箭头').addToggle((toggle) => {
+			new Setting(section).setName('Arrows').addToggle((toggle) => {
 				toggle.setValue(s.showArrows).onChange((value) => this.commit({ ...s, showArrows: value }));
 			});
-			this.addSlider(section, '文本透明度', s.textOpacity, 0, 1, 0.01, (value) => {
+			this.addSlider(section, 'Label opacity', s.textOpacity, 0, 1, 0.01, (value) => {
 				this.commit({ ...this.getSettings(), textOpacity: value });
 			});
-			this.addSlider(section, '节点大小', s.nodeScale, 0.3, 2, 0.05, (value) => {
+			this.addSlider(section, 'Node size', s.nodeScale, 0.3, 2, 0.05, (value) => {
 				this.commit({ ...this.getSettings(), nodeScale: value });
 			});
-			this.addSlider(section, '连线粗细', s.lineScale, 0.3, 3, 0.05, (value) => {
+			this.addSlider(section, 'Line width', s.lineScale, 0.3, 3, 0.05, (value) => {
 				this.commit({ ...this.getSettings(), lineScale: value });
 			});
 			new Setting(section).addButton((button) => {
-				button.setButtonText('播放动画').onClick(() => this.renderApi?.play());
+				button.setButtonText('Replay layout').onClick(() => this.renderApi?.play());
 			});
 		});
-		this.addSection('力度', (section) => {
+		this.addSection('Forces', (section) => {
 			const s = this.getSettings();
-			this.addSlider(section, '图谱向心力', s.centerStrength, 0, 1, 0.01, (value) => {
+			this.addSlider(section, 'Center force', s.centerStrength, 0, 1, 0.01, (value) => {
 				this.commit({ ...this.getSettings(), centerStrength: value });
 			});
-			this.addSlider(section, '节点间的排斥力', s.repelStrength, 0, 300, 1, (value) => {
+			this.addSlider(section, 'Repel force', s.repelStrength, 0, 300, 1, (value) => {
 				this.commit({ ...this.getSettings(), repelStrength: value });
 			});
-			this.addSlider(section, '相连节点间的吸引力', s.linkStrength, 0.05, 1, 0.01, (value) => {
+			this.addSlider(section, 'Link force', s.linkStrength, 0.05, 1, 0.01, (value) => {
 				this.commit({ ...this.getSettings(), linkStrength: value });
 			});
-			this.addSlider(section, '连线长度', s.linkDistance, 20, 150, 1, (value) => {
+			this.addSlider(section, 'Link distance', s.linkDistance, 20, 150, 1, (value) => {
 				this.commit({ ...this.getSettings(), linkDistance: value });
 			});
 		});

@@ -59,13 +59,13 @@ export class MergeModel {
 	}
 
 	canMerge(container: string, member: string): { ok: boolean; reason?: string } {
-		if (container === member) return { ok: false, reason: '不能把节点合并到自身' };
-		if (!this.adjacency.has(container) || !this.adjacency.has(member)) return { ok: false, reason: '节点不存在' };
-		if (!this.adjacency.get(container)?.has(member)) return { ok: false, reason: '只能合并直接相邻的节点' };
-		if (this.parent.has(member)) return { ok: false, reason: '该节点已经属于其他容器' };
+		if (container === member) return { ok: false, reason: 'Cannot merge a node into itself' };
+		if (!this.adjacency.has(container) || !this.adjacency.has(member)) return { ok: false, reason: 'Node not found' };
+		if (!this.adjacency.get(container)?.has(member)) return { ok: false, reason: 'Only directly linked nodes can be merged' };
+		if (this.parent.has(member)) return { ok: false, reason: 'That node already belongs to another container' };
 		let ancestor: string | undefined = container;
 		while (ancestor) {
-			if (ancestor === member) return { ok: false, reason: '合并会形成循环' };
+			if (ancestor === member) return { ok: false, reason: 'The merge would create a cycle' };
 			ancestor = this.parent.get(ancestor);
 		}
 		return { ok: true };

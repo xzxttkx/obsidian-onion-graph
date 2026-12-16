@@ -69,14 +69,14 @@ describe('MergeModel', () => {
 
 	it('canMerge rejects self, missing, non-adjacent, already-membered, and cyclic containers', () => {
 		const model = new MergeModel(graph);
-		expect(model.canMerge('A.md', 'A.md')).toEqual({ ok: false, reason: '不能把节点合并到自身' });
-		expect(model.canMerge('ghost.md', 'B.md')).toEqual({ ok: false, reason: '节点不存在' });
-		expect(model.canMerge('C.md', 'B.md')).toEqual({ ok: false, reason: '只能合并直接相邻的节点' });
+		expect(model.canMerge('A.md', 'A.md')).toEqual({ ok: false, reason: 'Cannot merge a node into itself' });
+		expect(model.canMerge('ghost.md', 'B.md')).toEqual({ ok: false, reason: 'Node not found' });
+		expect(model.canMerge('C.md', 'B.md')).toEqual({ ok: false, reason: 'Only directly linked nodes can be merged' });
 		model.merge('A.md', ['B.md']);
-		expect(model.canMerge('D.md', 'B.md')).toEqual({ ok: false, reason: '该节点已经属于其他容器' });
+		expect(model.canMerge('D.md', 'B.md')).toEqual({ ok: false, reason: 'That node already belongs to another container' });
 		const cyclic = new MergeModel(graph);
 		cyclic.merge('B.md', ['A.md']);
-		expect(cyclic.canMerge('A.md', 'B.md')).toEqual({ ok: false, reason: '合并会形成循环' });
+		expect(cyclic.canMerge('A.md', 'B.md')).toEqual({ ok: false, reason: 'The merge would create a cycle' });
 	});
 
 	it('merge skips members that fail canMerge and keeps valid ones', () => {
