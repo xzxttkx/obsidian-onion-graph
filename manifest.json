@@ -1,9 +1,10 @@
 {
 	"id": "concentric-graph",
-	"name": "同心圆图谱",
-	"version": "0.1.1",
+	"name": "Onion Graph",
+	"version": "0.1.2",
 	"minAppVersion": "1.15.1",
-	"description": "在独立视图中浏览整个笔记库的链接图谱。",
-	"author": "本地用户",
+	"description": "Fold neighboring notes into a single concentric node, then expand them back in place.",
+	"author": "xzxttkx",
+	"authorUrl": "https://github.com/xzxttkx",
 	"isDesktopOnly": false
 }

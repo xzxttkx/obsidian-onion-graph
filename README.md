@@ -1,6 +1,8 @@
-# Onion — Layered Graph View for Obsidian
+# Onion Graph
 
 > 同心圆图谱：把关系图谱里挤成一坨的邻居收进一个容器，按需展开。
+
+目录里显示的名字是 **Onion Graph**（Obsidian 要求插件名用英文 + Basic Latin 字符，中文名会被提交表单直接拒掉），插件 ID 仍是 `concentric-graph`，界面文案保持中文。
 
 Obsidian 自带的关系图谱把所有笔记平铺在一个平面上。笔记一多，密集的社团就会糊成一片——你知道那里有一簇东西，但看不清结构。
 
