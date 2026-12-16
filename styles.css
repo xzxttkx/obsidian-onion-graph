@@ -1,6 +1,14 @@
 .concentric-graph-view { position: relative; overflow: hidden; }
-.concentric-graph-canvas { position: absolute; inset: 0; }
-.concentric-graph-svg { display: block; width: 100%; height: 100%; background: var(--background-primary); }
+.concentric-graph-canvas {
+	position: absolute; inset: 0;
+	/* 手势全部交给 d3-zoom / 拖拽处理，否则触屏拖动会变成页面滚动 */
+	touch-action: none;
+	overscroll-behavior: contain;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+.concentric-graph-svg { display: block; width: 100%; height: 100%; background: var(--background-primary); touch-action: none; }
 .concentric-graph-edge { stroke: var(--graph-line, var(--text-faint)); stroke-width: 1px; transition: opacity 120ms ease; }
 .concentric-graph-arrow-path { fill: var(--graph-line, var(--text-faint)); }
 .concentric-graph-node { cursor: pointer; outline: none; }
@@ -43,3 +51,18 @@
 	float: right; margin-left: 10px;
 	font-size: var(--font-ui-smaller); color: var(--text-muted);
 }
+
+/* 手机 / 平板：手指比鼠标难瞄，放大小目标并把设置面板改成整宽浮层 */
+body.is-mobile .concentric-graph-settings-button {
+	top: 8px; right: 8px;
+	width: 40px; height: 40px; border-radius: 10px;
+	background: var(--background-primary-alt);
+}
+body.is-mobile .concentric-graph-settings {
+	top: 56px; left: 8px; right: 8px;
+	width: auto; max-height: min(70%, 460px);
+	border-radius: 12px;
+}
+body.is-mobile .concentric-graph-settings-heading { padding: 10px 0 6px; font-size: var(--font-ui-medium); }
+body.is-mobile .concentric-graph-node text { font-size: 12px; }
+body.is-mobile .concentric-graph-node .concentric-graph-count { font-size: 7px; }

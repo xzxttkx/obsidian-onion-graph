@@ -9,12 +9,14 @@ import {
 	select,
 	zoom,
 	zoomIdentity,
+	zoomTransform,
 	type Simulation,
 	type SimulationNodeDatum,
 	type SimulationLinkDatum,
 	type D3ZoomEvent,
 	type D3DragEvent,
 } from 'd3';
+import { Platform } from 'obsidian';
 import type { GraphData, GraphEdge, GraphNode } from './model';
 import { DEFAULT_SETTINGS, type GraphSettings } from './settings';
 
@@ -36,9 +38,21 @@ export interface GraphRenderApi {
 const FIXED_RING_OUTER = 10;
 const BASE_HIT_R = 8;
 const BASE_CORE_R = 4;
+const LONG_PRESS_DESKTOP_MS = 550;
+const LONG_PRESS_TOUCH_MS = 420;
+const MOVE_TOLERANCE_DESKTOP = 6;
+const MOVE_TOLERANCE_TOUCH = 12;
 
 function nodeId(value: string | RenderNode): string {
 	return typeof value === 'string' ? value : value.id;
+}
+
+function measure(container: HTMLElement): { width: number; height: number } {
+	const rect = container.getBoundingClientRect();
+	return {
+		width: Math.round(rect.width || container.clientWidth || 0),
+		height: Math.round(rect.height || container.clientHeight || 0),
+	};
 }
 
 export function renderGraph(
@@ -50,9 +64,18 @@ export function renderGraph(
 	initialPositions?: Map<string, { x: number; y: number }>,
 ): GraphRenderApi {
 	let settings = { ...DEFAULT_SETTINGS, ...initialSettings };
+	const touchMode = Platform.isMobile;
+	const longPressMs = touchMode ? LONG_PRESS_TOUCH_MS : LONG_PRESS_DESKTOP_MS;
+	const moveTolerance = touchMode ? MOVE_TOLERANCE_TOUCH : MOVE_TOLERANCE_DESKTOP;
+	const hitRadius = touchMode ? BASE_HIT_R * 1.8 : BASE_HIT_R;
+
 	container.replaceChildren();
-	const width = Math.max(container.clientWidth, 640);
-	const height = Math.max(container.clientHeight, 480);
+	let { width, height } = measure(container);
+	let measured = width > 4 && height > 4;
+	if (!measured) {
+		width = 640;
+		height = 480;
+	}
 	const svg = select(container).append('svg')
 		.attr('class', 'concentric-graph-svg')
 		.attr('role', 'img')
@@ -79,11 +102,57 @@ export function renderGraph(
 			viewport.attr('transform', event.transform.toString());
 		},
 	);
-	svg.call(zoomBehavior).call((selection) => {
-		selection.call((zoomSelection) => {
-			zoomBehavior.transform(zoomSelection, zoomIdentity.translate(width / 2, height / 2));
-		});
+	svg.call(zoomBehavior);
+	svg.call((selection) => {
+		zoomBehavior.transform(selection, zoomIdentity.translate(width / 2, height / 2));
 	});
+
+	// 触屏长按会弹出系统的复制／查询菜单，插件自己接管长按手势
+	svg.on('contextmenu', (event: MouseEvent) => {
+		event.preventDefault();
+	});
+
+	let resizeFrame: number | undefined;
+	const syncSize = (): void => {
+		resizeFrame = undefined;
+		const next = measure(container);
+		if (next.width <= 4 || next.height <= 4) return;
+		if (next.width === width && next.height === height) return;
+		const svgEl = svg.node();
+		if (!measured) {
+			// 首次拿到真实尺寸：直接按容器居中，不使用占位尺寸里的临时中心
+			measured = true;
+			width = next.width;
+			height = next.height;
+			svg.attr('viewBox', `0 0 ${width} ${height}`);
+			if (svgEl) {
+				zoomBehavior.transform(svg, zoomIdentity.translate(width / 2, height / 2));
+			}
+			return;
+		}
+		const current = svgEl ? zoomTransform(svgEl) : zoomIdentity;
+		// 旋转屏幕、分屏改变尺寸时，保持视口中心对应的图中位置不变
+		const centerX = width / 2;
+		const centerY = height / 2;
+		const worldX = (centerX - current.x) / current.k;
+		const worldY = (centerY - current.y) / current.k;
+		width = next.width;
+		height = next.height;
+		svg.attr('viewBox', `0 0 ${width} ${height}`);
+		if (svgEl) {
+			const k = current.k;
+			zoomBehavior.transform(
+				svg,
+				zoomIdentity.translate(width / 2 - worldX * k, height / 2 - worldY * k).scale(k),
+			);
+		}
+	};
+	const scheduleSync = (): void => {
+		if (resizeFrame !== undefined) return;
+		resizeFrame = window.requestAnimationFrame(syncSize);
+	};
+	const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(scheduleSync);
+	observer?.observe(container);
 
 	if (graph.nodes.length === 0) {
 		viewport.append('text')
@@ -94,6 +163,8 @@ export function renderGraph(
 			.text('当前笔记库没有 Markdown 笔记');
 		return {
 			destroy: () => {
+				if (resizeFrame !== undefined) window.cancelAnimationFrame(resizeFrame);
+				observer?.disconnect();
 				svg.on('.zoom', null);
 				svg.remove();
 			},
@@ -155,9 +226,9 @@ export function renderGraph(
 	nodeSelection.each(function (node) {
 		const group = select(this);
 		group.append('circle')
-			.attr('r', BASE_HIT_R)
+			.attr('r', hitRadius)
 			.attr('class', 'concentric-graph-hit')
-			.attr('data-base-r', BASE_HIT_R);
+			.attr('data-base-r', hitRadius);
 		group.append('circle')
 			.attr('r', BASE_CORE_R)
 			.attr('class', 'concentric-graph-core')
@@ -219,6 +290,7 @@ export function renderGraph(
 	applyAppearance(settings);
 
 	let longPressTimer: number | undefined;
+	let longPressFired = false;
 	let suppressClick = false;
 	let startX = 0;
 	let startY = 0;
@@ -231,28 +303,36 @@ export function renderGraph(
 		}
 	}
 
-	nodeSelection.call(drag<SVGGElement, RenderNode>().clickDistance(6)
+	function clearFocus(): void {
+		nodeSelection.classed('is-focused', false).classed('is-muted', false);
+		edgeSelection.classed('is-muted', false);
+	}
+
+	nodeSelection.call(drag<SVGGElement, RenderNode>().clickDistance(moveTolerance)
 			.on('start', (event: D3DragEvent<SVGGElement, RenderNode, RenderNode>, node) => {
 				dragMoved = false;
+				longPressFired = false;
 				startX = event.x;
 				startY = event.y;
 				suppressClick = false;
 				if (onLongPress) {
 					longPressTimer = window.setTimeout(() => {
 						longPressTimer = undefined;
+						longPressFired = true;
 						suppressClick = true;
 						onLongPress(node.id);
-					}, 550);
+					}, longPressMs);
 				}
 				if (!event.active) simulation.alpha(0.3).alphaTarget(0.3).restart();
 				node.fx = node.x;
 				node.fy = node.y;
 			})
 			.on('drag', (event: D3DragEvent<SVGGElement, RenderNode, RenderNode>, node) => {
-				if (!dragMoved && Math.hypot(event.x - startX, event.y - startY) > 6) {
+				if (!dragMoved && Math.hypot(event.x - startX, event.y - startY) > moveTolerance) {
 					dragMoved = true;
 					clearLongPress();
 				}
+				if (longPressFired) return;
 				node.fx = event.x;
 				node.fy = event.y;
 			})
@@ -271,8 +351,7 @@ export function renderGraph(
 			edgeSelection.classed('is-muted', (link) => nodeId(link.source) !== node.id && nodeId(link.target) !== node.id);
 		})
 		.on('pointerleave', () => {
-			nodeSelection.classed('is-focused', false).classed('is-muted', false);
-			edgeSelection.classed('is-muted', false);
+			clearFocus();
 		})
 		.on('click', (_event, node) => {
 			if (suppressClick) {
@@ -281,6 +360,13 @@ export function renderGraph(
 			}
 			onOpenNote(node.id);
 		});
+
+	if (touchMode) {
+		// 触屏没有真正的悬停，抬手后把高亮收掉，避免焦点停在上一个节点
+		nodeSelection.on('pointerup pointercancel', () => {
+			window.setTimeout(clearFocus, 320);
+		});
+	}
 
 	return {
 		update: (next: GraphSettings) => {
@@ -306,8 +392,10 @@ export function renderGraph(
 		getPositions: () => new Map(nodes.map((node) => [node.id, { x: node.x ?? 0, y: node.y ?? 0 }])),
 		destroy: () => {
 			clearLongPress();
+			if (resizeFrame !== undefined) window.cancelAnimationFrame(resizeFrame);
+			observer?.disconnect();
 			simulation.stop();
-			nodeSelection.on('.drag pointerenter pointerleave click', null);
+			nodeSelection.on('.drag pointerenter pointerleave pointerup pointercancel click', null);
 			edgeSelection.on('.drag', null);
 			svg.on('.zoom', null);
 			svg.remove();

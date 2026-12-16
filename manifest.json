@@ -1,7 +1,7 @@
 {
 	"id": "concentric-graph",
 	"name": "同心圆图谱",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"minAppVersion": "1.15.1",
 	"description": "在独立视图中浏览整个笔记库的链接图谱。",
 	"author": "本地用户",
