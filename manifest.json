@@ -1,7 +1,7 @@
 {
 	"id": "concentric-graph",
 	"name": "Onion Graph",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"minAppVersion": "1.15.1",
 	"description": "Fold neighboring notes into a single concentric node, then expand them back in place.",
 	"author": "xzxttkx",

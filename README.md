@@ -1,119 +1,122 @@
 # Onion Graph
 
-> 同心圆图谱：把关系图谱里挤成一坨的邻居收进一个容器，按需展开。
+A layered graph view for [Obsidian](https://obsidian.md): fold a cluster of neighboring notes into one concentric node, then expand it back in place.
 
-目录里显示的名字是 **Onion Graph**（Obsidian 要求插件名用英文 + Basic Latin 字符，中文名会被提交表单直接拒掉），插件 ID 仍是 `concentric-graph`，界面文案保持中文。
+Obsidian's built-in graph view lays every note on one flat plane. Once a vault grows, dense communities blur into a single blob — you can tell there is a cluster there, but not what it is made of.
 
-Obsidian 自带的关系图谱把所有笔记平铺在一个平面上。笔记一多，密集的社团就会糊成一片——你知道那里有一簇东西，但看不清结构。
+Onion Graph takes a different approach: **you manually fold neighbors into a container**. A folded container renders as a concentric-circle badge, so you can see at a glance how many members sit inside and how deep the nesting goes. Click it to expand, and the members reappear around the container instead of the whole graph re-laying itself out.
 
-这个插件换了个思路：**允许你手动把相邻节点折叠进一个容器**。折叠后容器显示成同心圆徽章，一眼就能看出里面压了几层、多少个成员；点一下展开，成员还原成独立节点，布局从容器位置长出来，不会整张图重排。
+Folding is manual, not automatic clustering. You decide which cluster to tuck away.
 
-折叠是手动的，不是自动聚类。你想看哪一簇，就把哪一簇收起来。
+## Features
 
-## 功能
+**Fold and merge**
 
-**折叠与合并**
+- Long-press a node for 550 ms to open the merge dialog, tick the neighbors to pull in, and they become one container
+- Nodes that already belong to another container are greyed out, so the model never gets multiple parents
+- Folded containers render as concentric circles: a core plus evenly spaced rings; ring count grows with member count and nesting depth while the outer radius stays fixed
 
-- 长按节点 550ms 弹出合并管理窗口，勾选相邻节点收进容器；已属于其他容器的节点会置灰，避免出现多父结构
-- 折叠后的容器渲染为同心圆：内核 + 若干等距环，环数随成员数量和嵌套深度增加，外半径固定，不会随成员变多而膨胀
-- 展开态的容器内部直接显示成员数字，超过 9 个显示 `∞`
+**Expand and collapse**
 
-**展开与折叠**
+- Click a container to toggle between expanded and collapsed; click a plain node to open its note
+- Expanding keeps every current node position and seeds new members with a small offset around the container, so they do not pop in from nowhere
+- Expanded and collapsed states persist in `data.json`
 
-- 点击容器在展开 / 折叠之间切换，点击普通节点打开对应笔记
-- 展开时保留整张图当前的节点位置，新成员从容器所在位置以小偏移散开，初始热度压低，不会突然弹出来
-- 展开与折叠状态写进 `data.json`，重开 Obsidian 还在
+**Edges**
 
-**连线**
+- Multiple underlying links between the same pair of containers merge into one line, and the merged count becomes its **weight**
+- Weight drives three things at once: link length (heavier is shorter), stroke width (heavier is thicker), spring strength (heavier is tighter)
 
-- 同一对容器之间有多条底层连线时合并为一条，合并数量作为**权重**
-- 权重同时决定三件事：连线长度（越重越短）、线宽（越重越粗）、弹簧拉力（越重越紧）
+**Appearance and forces**
 
-**外观与力度**
+The gear at the top right opens a settings panel with two groups; every change applies live without reopening the view:
 
-图谱右上角齿轮打开设置面板，分两组，全部实时生效，不用重开视图：
-
-| 外观 | 力度 |
+| Appearance | Forces |
 | --- | --- |
-| 箭头开关 | 图谱向心力 |
-| 文本透明度 | 节点间的排斥力 |
-| 节点大小 | 相连节点间的吸引力 |
-| 连线粗细 | 连线长度 |
-| 播放动画 | |
+| Arrows | Center force |
+| Label opacity | Repel force |
+| Node size | Link force |
+| Line width | Link distance |
+| Replay animation | |
 
-配色直接取 Obsidian 原生变量（`--graph-node`、`--graph-line`、`--graph-text`、`--graph-node-focused`），跟随主题走，不额外上色。悬停节点会高亮邻居、淡化无关节点和连线。
+Colors come from native Obsidian variables (`--graph-node`, `--graph-line`, `--graph-text`, `--graph-node-focused`), so the view follows your theme. Hovering a node highlights its neighbors and dims the rest.
 
-## 安装
+## Installation
 
-尚未上架社区插件市场，目前需要手动安装。仓库按 Obsidian 规范不包含构建产物 `main.js`，所以要自己编译一次。
+Onion Graph is not in the community directory yet. Install it with [BRAT](https://github.com/TfTHacker/obsidian42-brat): add `xzxttkx/obsidian-onion-graph` and let it pull the release assets.
 
-```bash
-git clone https://github.com/xzxttkx/obsidian-onion-graph.git
-cd obsidian-onion-graph
-npm install
-npm run build
-```
-
-然后把 `main.js`、`manifest.json`、`styles.css` 三个文件拷到：
+Manual install: download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/xzxttkx/obsidian-onion-graph/releases) and put them in:
 
 ```
-<你的库>/.obsidian/plugins/concentric-graph/
+<your vault>/.obsidian/plugins/concentric-graph/
 ```
 
-重启 Obsidian，在 **设置 → 第三方插件** 里启用「同心圆图谱」。左侧栏会出现一个同心圆图标，也可以用命令面板的「打开同心圆图谱」。
+Restart Obsidian, enable **Onion Graph** in **Settings → Community plugins**, then use the ribbon icon or the “Open onion graph” command.
 
-> 插件 ID 是 `concentric-graph`，目录名要和它一致，否则加载不起来。
+> The plugin ID is `concentric-graph`; the folder name must match it or the plugin will not load.
 
-## 使用
+## Usage
 
-1. 打开图谱视图
-2. **长按**一个节点，弹出「管理合并」窗口
-3. 勾选想收进去的相邻节点，保存 —— 它们变成一个同心圆容器
-4. **单击**容器展开，再单击折叠
-5. 想解散就再长按容器，取消勾选成员
+1. Open the graph view
+2. **Long-press** a node to open the merge dialog
+3. Tick the neighbors you want inside, save — they become one concentric container
+4. **Click** the container to expand, click again to collapse
+5. To dissolve it, long-press the container and untick its members
 
-### 手机 / 平板
+### Phone and tablet
 
-插件在移动端可用，触摸手势：
+The view works on mobile:
 
-- **单指拖动背景**平移，**双指捏合**缩放，**拖动节点**改布局
-- **轻点**节点打开笔记，**轻点**容器展开 / 折叠
-- **长按节点 420ms** 弹出合并管理（比桌面端略短，避免和系统长按冲突）
-- 右上角齿轮打开设置面板，移动端下是整宽浮层，滑块可以直接拖
+- Drag the background with one finger to pan, pinch with two fingers to zoom, drag a node to reposition it
+- Tap a node to open its note; tap a container to expand or collapse it
+- Long-press a node for 420 ms to open the merge dialog — shorter than on desktop to stay clear of the system long-press gesture
+- The gear opens the settings panel, which becomes a full-width overlay on narrow screens
 
-要在 iPad / Android 平板上装：用 [BRAT](https://github.com/TfTHacker/obsidian42-brat) 添加 `xzxttkx/obsidian-onion-graph`，或把 `main.js`、`manifest.json`、`styles.css` 放进库里的 `.obsidian/plugins/concentric-graph/`（需要能同步到设备的方式，例如 Obsidian Sync 或 iCloud 文件夹）。
-
-## 开发
+## Development
 
 ```bash
 npm install
-npm run dev     # watch 模式，改动即编译
-npm run build   # 类型检查 + 生产构建
-npm test        # 单元测试（vitest）
-npm run lint    # eslint + obsidianmd 规则
+npm run dev     # watch mode
+npm run build   # type check + production bundle
+npm test        # unit tests (vitest)
+npm run lint    # eslint + obsidianmd rules
 ```
-
-代码结构：
 
 ```
 src/
-  main.ts              插件生命周期、视图注册、合并弹窗
-  graph/model.ts       从 metadataCache 构建原始图
-  graph/mergeModel.ts  合并树、展开状态、可见视图派生
-  graph/renderGraph.ts d3 力导向渲染、长按手势、交互
-  graph/GraphView.ts   视图容器与设置面板
-  graph/settings.ts    设置类型与默认值
-tests/                 合并模型、图构建、默认设置的单元测试
+  main.ts              plugin lifecycle, view registration, merge dialog
+  graph/model.ts       raw graph built from metadataCache
+  graph/mergeModel.ts  merge tree, expand state, visible graph derivation
+  graph/renderGraph.ts d3 force layout, long-press gesture, interaction
+  graph/GraphView.ts   view container and settings panel
+  graph/settings.ts    setting types and defaults
+tests/                 unit tests for merge model, graph building, defaults
 ```
 
-合并的数据结构有三层，互不污染：原始图只读，合并树记录父子关系（单父约束：一个节点只能属于一个容器），展开状态单独记录，可见视图每次从这三者派生。
+The merge data has three layers that never overwrite each other: the raw graph is read-only, the merge tree records parent-child relations (single parent only), and expand state is stored separately. The visible graph is derived from the three on every render.
 
-## 已知限制
+## Known limitations
 
-- 0.1.1 起补了触屏支持（`touch-action`、长按时长、整宽设置面板、视图尺寸随旋转/分屏自适应），但仍在真实平板上验证阶段，遇到手势问题欢迎提 issue
-- `minAppVersion` 为 1.15.1
-- 没有时间维度，设置里的「播放动画」是重新跑一遍布局，不是原生那种按笔记创建时间回放
+- Touch support landed in 0.1.1 (`touch-action`, long-press timing, full-width settings panel, view size following rotation and split view), but it is still being validated on real tablets — issues welcome
+- `minAppVersion` is 1.15.1
+- No time dimension: “Replay animation” re-runs the layout; it does not replay by note creation time like the core graph
 
-## 许可
+## License
 
 [0-BSD](LICENSE)
+
+---
+
+## 中文说明
+
+同心圆图谱：把关系图谱里挤成一坨的邻居收进一个容器，按需展开。
+
+- 长按节点 550ms（移动端 420ms）弹出合并管理，勾选相邻节点收进容器；已属于其他容器的节点会置灰
+- 折叠后的容器是同心圆徽章：环数随成员数量和嵌套深度增加，外半径固定
+- 点击容器展开 / 折叠，点击普通节点打开笔记；状态写进 `data.json`
+- 容器之间的多条底层连线合并为一条，数量作为权重，同时决定长度、粗细和弹簧拉力
+- 右上角齿轮调外观与力度，实时生效；配色取 Obsidian 原生变量
+
+安装：BRAT 添加 `xzxttkx/obsidian-onion-graph`，或把 `main.js`、`manifest.json`、`styles.css` 放进 `<库>/.obsidian/plugins/concentric-graph/`。目录名必须和插件 ID 一致。
+
+移动端：单指平移、双指缩放、轻点打开、长按弹合并窗口；设置面板为整宽浮层。

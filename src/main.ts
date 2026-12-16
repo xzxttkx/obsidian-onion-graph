@@ -28,7 +28,7 @@ export default class ConcentricGraphPlugin extends Plugin {
 		));
 		this.addRibbonIcon('waypoints', '打开同心圆图谱', () => { void this.openGraphView(); });
 		this.addCommand({
-			id: 'open-concentric-graph',
+			id: 'open-graph',
 			name: '打开同心圆图谱',
 			callback: () => { void this.openGraphView(); },
 		});

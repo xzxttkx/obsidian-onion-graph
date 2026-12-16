@@ -1,6 +1,6 @@
 {
 	"name": "concentric-graph",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"description": "Obsidian whole-vault graph view",
 	"main": "main.js",
 	"type": "module",
